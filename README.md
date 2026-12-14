@@ -9,3 +9,18 @@ reduction and Greeks, validated against Black-Scholes.
 - [ ] Variance reduction
 - [ ] Path-dependent options and Greeks
 - [ ] Heston model
+
+## Layout
+```
+src/mcpricer/   models.py · payoffs.py · estimator.py · analytic.py (Black-Scholes)
+tests/          pytest suite (MC vs Black-Scholes)
+examples/       runnable scripts
+```
+
+## Running
+```
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python examples/call_mc.py
+```
