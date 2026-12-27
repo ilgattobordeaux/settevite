@@ -1,26 +1,43 @@
 # monte-carlo-pricing-engine
-Monte Carlo option pricing engine in Python (GBM, Heston), with variance
-reduction and Greeks, validated against Black-Scholes.
+
+Open-source C++17 engine that will compute the Solvency Capital Requirement (SCR, Solvency II)
+of a toy life insurer by nested Monte Carlo and Multilevel Monte Carlo, with error estimates.
+Every result is checked against an exact or reference value.
+
+**Status:** early development. Mission 1 (Monte Carlo basics) runs; the SCR engine does not exist yet.
+
+![Monte Carlo error vs N](missions/01_pi/results/convergence.png)
 
 ## Roadmap
-- [x] Monte Carlo basics (π estimation with confidence intervals)
-- [ ] GBM + European options, validated vs Black-Scholes
-- [ ] Convergence analysis
-- [ ] Variance reduction
-- [ ] Path-dependent options and Greeks
-- [ ] Heston model
+1. [ ] Monte Carlo basics: error vs N, confidence intervals, log-log convergence (slope −1/2)
+2. [ ] Geometric Brownian motion paths; check E[S_T] = S_0 e^{μT}
+3. [ ] EIOPA yield curve and discount factors
+4. [ ] Call price by risk-neutral simulation vs Black-Scholes
+5. [ ] Stochastic rates: Vasicek, then Hull-White fitted to the EIOPA curve
+6. [ ] Toy insurer: savings product with guaranteed rate; assets, liabilities, own funds
+7. [ ] Nested simulation and SCR (VaR 99.5%) → v0.1
+8. [ ] Acceleration: antithetic variates, Sobol, MLMC → v1.0
 
 ## Layout
 ```
-src/mcpricer/   models.py · payoffs.py · estimator.py · analytic.py (Black-Scholes)
-tests/          pytest suite (MC vs Black-Scholes)
-examples/       runnable scripts
+include/, src/       C++ library
+missions/NN_name/    one executable per mission + its verification
+tests/               C++ tests
+scripts/             Python plotting scripts
+learning/            Python/NumPy concept exercises (not part of the engine)
 ```
 
-## Running
+## Build and run
+Needs a C++17 compiler, CMake 3.16+ and Python 3 for the plots.
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt cmake
+cmake -S . -B build && cmake --build build
+./build/mission01
+python scripts/plot_mission01.py
+ctest --test-dir build
 ```
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
-python examples/call_mc.py
-```
+
+## Tools
+C++17, CMake, Catch2; Python + matplotlib for plots only.
+Free tools only; public EIOPA curves and synthetic data.

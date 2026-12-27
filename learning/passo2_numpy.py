@@ -1,4 +1,4 @@
-"""Passo 2: NumPy. Demonstração: corre isto e compara com a explicação em passo2.md."""
+"""Passo 2: NumPy. Demonstração: corre isto e compara com a explicação em passo2_numpy.md."""
 import time
 
 import numpy as np

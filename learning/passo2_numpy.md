@@ -1,7 +1,7 @@
 # Passo 2: NumPy (fazer as contas a 1 milhão de números sem `for`)
 
-**Objetivo:** no fim, consegues ler a primeira metade do `call_mc.py`.
-**Como usar:** corre `python examples/aprender/passo2.py` e lê esta página ao lado do output.
+**Objetivo:** no fim, consegues ler a primeira metade do `passo0_call_mc.py`.
+**Como usar:** corre `python learning/passo2_numpy.py` e lê esta página ao lado do output.
 
 ---
 
@@ -31,7 +31,7 @@ precos > 110                       # [ True  True False False]
 np.count_nonzero(precos > 110)     # 2   (conta os True)
 ```
 
-É assim que o `pi.py` conta os pontos dentro do círculo: `np.count_nonzero(... <= 1)`.
+É assim que o `passo0_pi.py` conta os pontos dentro do círculo: `np.count_nonzero(... <= 1)`.
 
 ## 3. Números aleatórios
 
