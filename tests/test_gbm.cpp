@@ -12,7 +12,7 @@
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
 
-TEST_CASE("standard_normal tem média 0 e variância 1") {
+TEST_CASE("standard_normal has mean 0 and variance 1") {
     std::mt19937_64 rng(1);
     mc::RunningStats z, z_squared;
     for (int i = 0; i < 1'000'000; ++i) {
@@ -24,7 +24,7 @@ TEST_CASE("standard_normal tem média 0 e variância 1") {
     REQUIRE_THAT(z_squared.estimate().mean, WithinAbs(1.0, 4.0 * z_squared.estimate().std_error));
 }
 
-TEST_CASE("GBM sem volatilidade cresce exatamente como juros compostos") {
+TEST_CASE("GBM without volatility grows like compound interest") {
     std::mt19937_64 rng(1);
     const mc::GbmParams params{100.0, 0.05, 0.0};
     const auto path = mc::simulate_gbm_path(params, 2.0, 24, rng);
@@ -34,7 +34,7 @@ TEST_CASE("GBM sem volatilidade cresce exatamente como juros compostos") {
     REQUIRE_THAT(path.back(), WithinRel(100.0 * std::exp(0.10), 1e-12));
 }
 
-TEST_CASE("GBM: média e volatilidade certas, qualquer que seja o número de passos") {
+TEST_CASE("GBM mean and volatility are right for any number of steps") {
     const mc::GbmParams params{100.0, 0.08, 0.30};
     const double years = 2.0;
     for (int steps : {1, 10}) {
@@ -53,7 +53,7 @@ TEST_CASE("GBM: média e volatilidade certas, qualquer que seja o número de pas
     }
 }
 
-TEST_CASE("GBM recusa parâmetros inválidos") {
+TEST_CASE("GBM rejects invalid parameters") {
     std::mt19937_64 rng(1);
     REQUIRE_THROWS_AS(mc::simulate_gbm_path({100.0, 0.05, 0.2}, 1.0, 0, rng), std::invalid_argument);
     REQUIRE_THROWS_AS(mc::simulate_gbm_path({100.0, 0.05, -0.2}, 1.0, 10, rng), std::invalid_argument);

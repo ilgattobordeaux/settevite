@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     std::ofstream histogram_csv(out_dir / "image_histogram.csv");
     std::ofstream summary_csv(out_dir / "image_summary.csv");
     if (!paths_csv || !histogram_csv || !summary_csv) {
-        std::fprintf(stderr, "Não consegui escrever em %s\n", out_dir.string().c_str());
+        std::fprintf(stderr, "Could not write to %s\n", out_dir.string().c_str());
         return 2;
     }
 
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
     summary_csv << "futures,strike,price,margin,exact,share_above\n"
                 << est.n << ',' << strike << ',' << est.mean << ',' << est.ci_high - est.mean << ','
                 << exact << ',' << static_cast<double>(above_strike) / est.n << '\n';
-    std::printf("Preço: %.4f +/- %.4f (exato: %.4f)\n", est.mean, est.ci_high - est.mean, exact);
-    std::printf("Futuros acima do strike: %.2f%%\n", 100.0 * above_strike / est.n);
+    std::printf("Price: %.4f +/- %.4f (exact: %.4f)\n", est.mean, est.ci_high - est.mean, exact);
+    std::printf("Futures above the strike: %.2f%%\n", 100.0 * above_strike / est.n);
     return std::abs(est.mean - exact) < 4.0 * est.std_error ? 0 : 1;
 }

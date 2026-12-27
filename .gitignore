@@ -223,9 +223,9 @@ __marimo__/
 cmake-build-*/
 compile_commands.json
 
-# Dados grandes que o programa volta a criar
+# Large files that the programs regenerate
 missions/02_gbm/results/paths.csv
 missions/04_call/results/image_paths.csv
 
-# Notas pessoais de trabalho
+# Personal working notes
 CLAUDE.md

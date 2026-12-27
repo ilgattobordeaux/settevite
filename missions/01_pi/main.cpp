@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
     }
     std::ofstream csv(csv_path);
     if (!csv) {
-        std::fprintf(stderr, "Não consegui escrever em %s\n", csv_path.string().c_str());
+        std::fprintf(stderr, "Could not write to %s\n", csv_path.string().c_str());
         return 2;
     }
     csv << "n,rmse,theory,coverage\n";
@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
     std::vector<double> log_n, log_rmse;
     int total_hits = 0, total_runs = 0;
 
-    std::printf("%9s  %12s  %12s  %s\n", "N", "erro medido", "sigma/raiz(N)", "IC 95% contém pi");
+    std::printf("%9s  %12s  %12s  %s\n", "N", "measured", "sigma/sqrt(N)", "95% CI contains pi");
     for (std::uint64_t n : {100, 316, 1000, 3162, 10000, 31623, 100000, 316228, 1000000}) {
         double sum_sq_error = 0.0;
         int hits = 0;
@@ -84,9 +84,9 @@ int main(int argc, char** argv) {
     const double coverage = static_cast<double>(total_hits) / total_runs;
     const bool ok = std::abs(slope + 0.5) < 0.02 && std::abs(coverage - 0.95) < 0.015;
 
-    std::printf("\nDeclive log-log: %.4f (teoria: -0.5)\n", slope);
-    std::printf("Cobertura do IC: %.2f%% (teoria: 95%%)\n", 100.0 * coverage);
-    std::printf("Dados do gráfico: %s\n", csv_path.string().c_str());
-    std::printf("Verificação: %s\n", ok ? "OK" : "FALHOU");
+    std::printf("\nLog-log slope: %.4f (theory: -0.5)\n", slope);
+    std::printf("CI coverage: %.2f%% (theory: 95%%)\n", 100.0 * coverage);
+    std::printf("Plot data: %s\n", csv_path.string().c_str());
+    std::printf("Verification: %s\n", ok ? "OK" : "FAILED");
     return ok ? 0 : 1;
 }

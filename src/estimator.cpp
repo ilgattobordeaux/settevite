@@ -20,7 +20,7 @@ void RunningStats::add(double x) {
 
 Estimate RunningStats::estimate() const {
     if (n_ < 2) {
-        throw std::logic_error("RunningStats: são precisas pelo menos 2 amostras");
+        throw std::logic_error("RunningStats: at least 2 samples are needed");
     }
     const double n = static_cast<double>(n_);
 

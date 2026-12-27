@@ -50,4 +50,4 @@ fig.text(0.01, -0.03, "Source: EIOPA (https://eiopa.europa.eu/), euro risk-free 
 fig.tight_layout()
 output = RESULTS / "curve.png"
 fig.savefig(output, dpi=200, bbox_inches="tight")
-print(f"Gráfico gravado em {output}")
+print(f"Plot saved to {output}")

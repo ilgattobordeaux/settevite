@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
     std::filesystem::create_directories(out_dir);
     std::ofstream csv(out_dir / "price.csv");
     if (!csv) {
-        std::fprintf(stderr, "Não consegui escrever em %s\n", out_dir.string().c_str());
+        std::fprintf(stderr, "Could not write to %s\n", out_dir.string().c_str());
         return 2;
     }
 
@@ -31,8 +31,8 @@ int main(int argc, char** argv) {
     bool ok = true;
 
     // One simulation, recorded as it grows.
-    std::printf("Call com strike 100. Preço exato (Black-Scholes): %.4f\n\n", exact);
-    std::printf("%9s  %9s  %s\n", "futuros", "preço", "margem a 95%");
+    std::printf("Call with strike 100. Exact price (Black-Scholes): %.4f\n\n", exact);
+    std::printf("%9s  %9s  %s\n", "futures", "price", "95% margin");
     csv << "n,price,ci_low,ci_high,exact\n";
     mc::RunningStats stats;
     double next_row = 100.0, next_print = 100.0;
@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
     }
 
     // Several strikes against the exact price.
-    std::printf("\n%7s  %9s  %9s  %s\n", "strike", "simulado", "exato", "distância (em erros padrão)");
+    std::printf("\n%7s  %9s  %9s  %s\n", "strike", "simulated", "exact", "distance (in standard errors)");
     for (double strike : {80.0, 90.0, 100.0, 110.0, 120.0}) {
         mc::CallOption option = call;
         option.strike = strike;
@@ -70,9 +70,9 @@ int main(int argc, char** argv) {
     const double coverage = static_cast<double>(hits) / kRepetitions;
     ok = ok && std::abs(coverage - 0.95) < 4.0 * std::sqrt(0.95 * 0.05 / kRepetitions);
 
-    std::printf("\nIntervalos que contêm o preço exato: %.2f%% de %d (teoria: 95%%)\n", 100.0 * coverage,
+    std::printf("\nIntervals containing the exact price: %.2f%% of %d (theory: 95%%)\n", 100.0 * coverage,
                 kRepetitions);
-    std::printf("Dados do gráfico: %s\n", out_dir.string().c_str());
-    std::printf("Verificação: %s\n", ok ? "OK" : "FALHOU");
+    std::printf("Plot data: %s\n", out_dir.string().c_str());
+    std::printf("Verification: %s\n", ok ? "OK" : "FAILED");
     return ok ? 0 : 1;
 }

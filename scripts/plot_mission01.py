@@ -38,4 +38,4 @@ ax.legend(frameon=False, labelcolor="#191919")
 
 output = RESULTS / "convergence.png"
 fig.savefig(output, dpi=200, bbox_inches="tight")
-print(f"Gráfico gravado em {output}")
+print(f"Plot saved to {output}")

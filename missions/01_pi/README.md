@@ -1,76 +1,74 @@
-# Missão 1: Monte Carlo básico com π
+# Mission 1: Monte Carlo basics with π
 
-**Pergunta:** se simular mais, quanto é que o erro diminui?
-**Resposta:** 100 vezes mais simulações dão 10 vezes menos erro.
+**Question:** if I simulate more, how much does the error fall?
+**Answer:** 100 times more simulations give 10 times less error.
 
-## Como correr
+## How to run
 
-No terminal, na pasta principal do projeto:
+From the project root:
 
 ```bash
-source .venv/bin/activate            # 1. uma vez por terminal
-cmake -S . -B build                  # 2. preparar (só da primeira vez)
-cmake --build build                  # 3. compilar
-./build/mission01                    # 4. simular: tabela no terminal + CSV
-python scripts/plot_mission01.py     # 5. criar o gráfico
-open missions/01_pi/results/convergence.png   # 6. ver a imagem
+source .venv/bin/activate            # once per terminal
+cmake -S . -B build                  # configure
+cmake --build build                  # compile
+./build/mission01                    # simulate: table in the terminal + CSV
+python scripts/plot_mission01.py     # draw the plot
+open missions/01_pi/results/convergence.png
 ```
 
-Testes: `ctest --test-dir build`
+Tests: `ctest --test-dir build`
 
-Se `cmake` não existir: `pip install cmake`, com o `.venv` ativo.
+## The idea
 
-## A ideia
+A quarter circle of radius 1 inside a square of side 1 covers $\pi/4$ of its area.
+Throw $N$ random points. Each one counts 4 if it lands inside and 0 if it lands outside. Their mean estimates $\pi$.
 
-Um quarto de círculo de raio 1 dentro de um quadrado de lado 1 ocupa $\pi/4$ da área.
-Atiramos $N$ pontos ao acaso. Cada ponto vale 4 se cair dentro e 0 se cair fora. A média é a estimativa de $\pi$.
+## The error
 
-## O erro
-
-Um ponto cai dentro com probabilidade $p = \pi/4 \approx 0.785$. O espalhamento de um só ponto é
+A point lands inside with probability $p = \pi/4 \approx 0.785$. The spread of a single point is
 
 $$ \sigma = 4\sqrt{p(1-p)} \approx 1.642 $$
 
-e o da média de $N$ pontos, o **erro padrão**, é
+and the spread of the mean of $N$ points, the **standard error**, is
 
 $$ SE = \frac{\sigma}{\sqrt{N}} $$
 
-Na prática não se conhece $\sigma$, por isso o código estima-o com os próprios dados ($s$).
+In practice $\sigma$ is unknown, so the code estimates it from the same data ($s$).
 
-**Exemplo:** com $N = 10\,000$, $SE = 1.642 / 100 = 0.0164$.
+**Example:** with $N = 10\,000$, $SE = 1.642 / 100 = 0.0164$.
 
-## O intervalo de confiança
+## The confidence interval
 
-$$ \text{média} \pm 1.96 \cdot SE $$
+$$ \text{mean} \pm 1.96 \cdot SE $$
 
-No exemplo, a margem é $\pm 0.032$. "95%" quer dizer que, repetindo tudo muitas vezes,
-cerca de 95% dos intervalos contêm o verdadeiro $\pi$. O programa conta isso mesmo.
+In the example the margin is $\pm 0.032$. "95%" means that, repeating everything many times,
+about 95% of the intervals contain the true $\pi$. The program counts exactly that.
 
-## Porquê um gráfico log-log
+## Why a log-log plot
 
-$$ \log(\text{erro}) = \log \sigma - \tfrac{1}{2} \log N $$
+$$ \log(\text{error}) = \log \sigma - \tfrac{1}{2} \log N $$
 
-É uma reta com declive $-1/2$. Se os pontos medidos seguirem a reta, a teoria confirma-se.
+This is a line with slope $-1/2$. If the measured points follow it, the theory holds.
 
-## Resultados (seed 42, 400 repetições por cada N)
+## Results (seed 42, 400 runs for each N)
 
-| | medido | teoria |
+| | measured | theory |
 |---|---|---|
-| Declive | −0.5013 | −0.5 |
-| Intervalos que contêm π | 94.28% | 95% |
+| Slope | −0.5013 | −0.5 |
+| Intervals that contain π | 94.28% | 95% |
 
-![Erro em função de N](results/convergence.png)
+![Error against N](results/convergence.png)
 
-## Os ficheiros, pela ordem em que convém lê-los
+## Files, in reading order
 
-1. `src/pi.cpp`: atira os pontos.
-2. `src/estimator.cpp`: calcula a média, o erro padrão e o intervalo. É a peça que reutilizamos nas outras missões.
-3. `missions/01_pi/main.cpp`: repete para vários N, mede o erro e verifica o declive.
-4. `scripts/plot_mission01.py`: desenha o gráfico.
-5. `tests/test_estimator.cpp`: compara com contas feitas à mão.
+1. `src/pi.cpp`: throws the points.
+2. `src/estimator.cpp`: mean, standard error and interval. Reused by the other missions.
+3. `missions/01_pi/main.cpp`: repeats for several N, measures the error and checks the slope.
+4. `scripts/plot_mission01.py`: draws the plot.
+5. `tests/test_estimator.cpp`: compares with hand calculations.
 
-## Para fechar a missão, explica por palavras tuas
+## Check your understanding
 
-1. Porque é que 100 vezes mais pontos só dão 10 vezes menos erro?
-2. O que quer dizer "intervalo de confiança a 95%"?
-3. Porque é que repetimos 400 vezes para cada N, em vez de uma?
+1. Why do 100 times more points give only 10 times less error?
+2. What does "95% confidence interval" mean?
+3. Why run 400 times for each N instead of once?

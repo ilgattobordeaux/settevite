@@ -17,7 +17,7 @@ date = sys.argv[2]
 book = openpyxl.load_workbook(folder / f"EIOPA_RFR_{date}_Term_Structures.xlsx", data_only=True)
 sheet = book["RFR_spot_no_VA"]
 if sheet["C2"].value != "Euro" or int(sheet["B11"].value) != 1:
-    sys.exit("O formato do ficheiro da EIOPA mudou: confirma as células à mão.")
+    sys.exit("The EIOPA file layout has changed: check the cells by hand.")
 rates = [float(sheet[f"C{row}"].value) for row in range(11, 161)]
 omega = math.log(1 + float(sheet["C7"].value) / 100)  # ultimate forward rate
 alpha = float(sheet["C8"].value)  # convergence speed
@@ -25,7 +25,7 @@ alpha = float(sheet["C8"].value)  # convergence speed
 book = openpyxl.load_workbook(folder / f"EIOPA_RFR_{date}_Qb_SW.xlsx", data_only=True)
 sheet = book["SW_Qb_no_VA"]
 if sheet["D10"].value != "EUR":
-    sys.exit("O formato do ficheiro da EIOPA mudou: confirma as células à mão.")
+    sys.exit("The EIOPA file layout has changed: check the cells by hand.")
 coefficients = [(int(sheet[f"C{row}"].value), float(sheet[f"D{row}"].value)) for row in range(11, 31)]
 
 
@@ -48,4 +48,4 @@ with open(output, "w") as file:
     file.write("maturity,spot_rate,reference_discount\n")
     for year, rate in enumerate(rates, start=1):
         file.write(f"{year},{rate:.5f},{reference_discount(year):.12f}\n")
-print(f"Curva gravada em {output}")
+print(f"Curve saved to {output}")

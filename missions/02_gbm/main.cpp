@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
     std::ofstream paths_csv(out_dir / "paths.csv");
     std::ofstream summary_csv(out_dir / "summary.csv");
     if (!paths_csv || !summary_csv) {
-        std::fprintf(stderr, "Não consegui escrever em %s\n", out_dir.string().c_str());
+        std::fprintf(stderr, "Could not write to %s\n", out_dir.string().c_str());
         return 2;
     }
 
@@ -63,8 +63,8 @@ int main(int argc, char** argv) {
 
     // Simulated mean against the exact one, at the end of each quarter.
     bool ok = true;
-    std::printf("%5s  %12s  %12s  %10s  %s\n", "dia", "média", "exato", "erro pad.",
-                "distância (em erros padrão)");
+    std::printf("%5s  %12s  %12s  %10s  %s\n", "day", "mean", "exact", "std error",
+                "distance (in standard errors)");
     for (int day : {63, 126, 189, 252}) {
         const mc::Estimate est = stats[day].estimate();
         const double exact = mc::gbm_exact_mean(params, kYears * day / kSteps);
@@ -79,9 +79,9 @@ int main(int argc, char** argv) {
     const double fraction_se = std::sqrt(0.9 * 0.1 / kPaths);
     ok = ok && std::abs(fraction - 0.9) < 4.0 * fraction_se;
 
-    std::printf("\nPreços finais entre %.2f e %.2f: %.2f%% (teoria: 90%%)\n", band_low, band_high,
+    std::printf("\nFinal prices between %.2f and %.2f: %.2f%% (theory: 90%%)\n", band_low, band_high,
                 100.0 * fraction);
-    std::printf("Dados do gráfico: %s\n", out_dir.string().c_str());
-    std::printf("Verificação: %s\n", ok ? "OK" : "FALHOU");
+    std::printf("Plot data: %s\n", out_dir.string().c_str());
+    std::printf("Verification: %s\n", ok ? "OK" : "FAILED");
     return ok ? 0 : 1;
 }

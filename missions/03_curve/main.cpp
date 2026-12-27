@@ -22,7 +22,7 @@ struct CurveFile {
 
 CurveFile read_curve(const std::filesystem::path& path) {
     std::ifstream file(path);
-    if (!file) throw std::runtime_error("não consegui abrir " + path.string());
+    if (!file) throw std::runtime_error("could not open " + path.string());
 
     CurveFile curve;
     std::string line;
@@ -39,7 +39,7 @@ CurveFile read_curve(const std::filesystem::path& path) {
         char comma1 = 0, comma2 = 0;
         fields >> maturity >> comma1 >> rate >> comma2 >> reference;
         if (!fields || maturity != static_cast<int>(curve.rates.size()) + 1) {
-            throw std::runtime_error("linha inválida na curva: " + line);
+            throw std::runtime_error("invalid curve line: " + line);
         }
         curve.rates.push_back(rate);
         curve.reference_discounts.push_back(reference);
@@ -54,14 +54,14 @@ int run(const std::filesystem::path& curve_path, const std::filesystem::path& ou
 
     std::filesystem::create_directories(out_dir);
     std::ofstream csv(out_dir / "curve.csv");
-    if (!csv) throw std::runtime_error("não consegui escrever em " + out_dir.string());
+    if (!csv) throw std::runtime_error("could not write to " + out_dir.string());
     csv << "maturity,spot_rate,discount\n";
     for (int t = 1; t <= curve.max_maturity(); ++t) {
         csv << t << ',' << curve.spot_rate(t) << ',' << curve.discount(t) << '\n';
     }
 
-    std::printf("Quanto valem hoje 100 euros recebidos no futuro\n");
-    std::printf("%5s  %8s  %10s  %20s\n", "anos", "taxa", "valem hoje", "se a taxa descer 1pp");
+    std::printf("Value today of 100 euros received in the future\n");
+    std::printf("%5s  %8s  %10s  %20s\n", "years", "rate", "today", "if rates fall 1pp");
     for (int t : {1, 5, 10, 20, 30, 60}) {
         std::printf("%5d  %7.3f%%  %10.2f  %20.2f\n", t, 100.0 * curve.spot_rate(t),
                     100.0 * curve.discount(t), 100.0 * lower.discount(t));
@@ -70,8 +70,8 @@ int run(const std::filesystem::path& curve_path, const std::filesystem::path& ou
     const std::vector<double> pension(30, 100.0);
     const double pv = curve.present_value(pension);
     const double pv_lower = lower.present_value(pension);
-    std::printf("\nPagar 100 euros por ano durante 30 anos (3000 no total) custa hoje %.2f\n", pv);
-    std::printf("Se as taxas descerem 1 ponto percentual: %.2f (%+.1f%%)\n", pv_lower,
+    std::printf("\nPaying 100 euros a year for 30 years (3000 in total) costs %.2f today\n", pv);
+    std::printf("If rates fall by 1 percentage point: %.2f (%+.1f%%)\n", pv_lower,
                 100.0 * (pv_lower / pv - 1.0));
 
     // Compare with discount factors rebuilt from EIOPA's Smith-Wilson coefficients.
@@ -84,10 +84,10 @@ int run(const std::filesystem::path& curve_path, const std::filesystem::path& ou
         worst = std::max(worst, diff);
         ok = ok && diff <= allowed;
     }
-    std::printf("\nMaior diferença para a referência da EIOPA em %d prazos: %.7f\n",
+    std::printf("\nLargest difference from the EIOPA reference over %d maturities: %.7f\n",
                 curve.max_maturity(), worst);
-    std::printf("Dados do gráfico: %s\n", out_dir.string().c_str());
-    std::printf("Verificação: %s\n", ok ? "OK" : "FALHOU");
+    std::printf("Plot data: %s\n", out_dir.string().c_str());
+    std::printf("Verification: %s\n", ok ? "OK" : "FAILED");
     return ok ? 0 : 1;
 }
 
@@ -98,7 +98,7 @@ int main(int argc, char** argv) {
         return run(argc > 1 ? argv[1] : "missions/03_curve/data/eiopa_eur_20261130.csv",
                    argc > 2 ? argv[2] : "missions/03_curve/results");
     } catch (const std::exception& error) {
-        std::fprintf(stderr, "Erro: %s\n", error.what());
+        std::fprintf(stderr, "Error: %s\n", error.what());
         return 2;
     }
 }

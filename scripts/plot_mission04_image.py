@@ -96,4 +96,4 @@ right.text(count.max() * 1.05, 60, "worth\nnothing", color=EXPIRES, fontsize=16,
 
 output = RESULTS / "image.png"
 fig.savefig(output, dpi=200, facecolor=BACKGROUND)
-print(f"Imagem gravada em {output}")
+print(f"Image saved to {output}")

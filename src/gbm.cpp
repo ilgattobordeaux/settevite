@@ -10,7 +10,7 @@ namespace mc {
 std::vector<double> simulate_gbm_path(const GbmParams& params, double years, int steps,
                                       std::mt19937_64& rng) {
     if (params.s0 <= 0.0 || params.sigma < 0.0 || years <= 0.0 || steps < 1) {
-        throw std::invalid_argument("simulate_gbm_path: parâmetros inválidos");
+        throw std::invalid_argument("simulate_gbm_path: invalid parameters");
     }
     const double dt = years / steps;
 

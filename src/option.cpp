@@ -12,7 +12,7 @@ namespace {
 
 void check(const CallOption& o) {
     if (!(o.spot > 0.0 && o.strike > 0.0 && o.sigma > 0.0 && o.years > 0.0)) {
-        throw std::invalid_argument("CallOption: preço, strike, volatilidade e prazo têm de ser positivos");
+        throw std::invalid_argument("CallOption: spot, strike, volatility and maturity must be positive");
     }
 }
 

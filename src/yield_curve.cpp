@@ -8,13 +8,13 @@ namespace mc {
 
 YieldCurve::YieldCurve(std::vector<double> spot_rates) : spot_rates_(std::move(spot_rates)) {
     if (spot_rates_.empty()) {
-        throw std::invalid_argument("YieldCurve: a curva está vazia");
+        throw std::invalid_argument("YieldCurve: the curve is empty");
     }
     log_discounts_.push_back(0.0);
     for (int years = 1; years <= max_maturity(); ++years) {
         const double rate = spot_rates_[years - 1];
         if (!(rate > -1.0)) {
-            throw std::invalid_argument("YieldCurve: taxa inválida");
+            throw std::invalid_argument("YieldCurve: invalid rate");
         }
         log_discounts_.push_back(-years * std::log1p(rate));
     }
@@ -22,14 +22,14 @@ YieldCurve::YieldCurve(std::vector<double> spot_rates) : spot_rates_(std::move(s
 
 double YieldCurve::spot_rate(int years) const {
     if (years < 1 || years > max_maturity()) {
-        throw std::out_of_range("YieldCurve: prazo fora da curva");
+        throw std::out_of_range("YieldCurve: maturity outside the curve");
     }
     return spot_rates_[years - 1];
 }
 
 double YieldCurve::discount(double years) const {
     if (!(years >= 0.0 && years <= max_maturity())) {
-        throw std::out_of_range("YieldCurve: prazo fora da curva");
+        throw std::out_of_range("YieldCurve: maturity outside the curve");
     }
     const int before = static_cast<int>(years);
     if (before == max_maturity()) return std::exp(log_discounts_[before]);

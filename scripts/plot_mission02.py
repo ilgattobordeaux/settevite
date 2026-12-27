@@ -50,4 +50,4 @@ for side in ["top", "right"]:
 
 output = RESULTS / "paths.png"
 fig.savefig(output, dpi=200, bbox_inches="tight")
-print(f"Gráfico gravado em {output}")
+print(f"Plot saved to {output}")

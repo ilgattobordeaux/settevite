@@ -10,7 +10,7 @@
 
 using Catch::Matchers::WithinAbs;
 
-TEST_CASE("Média, erro padrão e IC iguais às contas à mão") {
+TEST_CASE("Mean, standard error and CI match a hand calculation") {
     mc::RunningStats stats;
     for (double x : {1.0, 2.0, 3.0, 4.0, 5.0}) stats.add(x);
     const mc::Estimate est = stats.estimate();
@@ -22,20 +22,20 @@ TEST_CASE("Média, erro padrão e IC iguais às contas à mão") {
     REQUIRE_THAT(est.mean - est.ci_low, WithinAbs(1.959963984540054 * std::sqrt(0.5), 1e-12));
 }
 
-TEST_CASE("A variância resiste a números muito grandes") {
+TEST_CASE("Variance is stable for very large numbers") {
     mc::RunningStats stats;
     for (double x : {1.0, 2.0, 3.0, 4.0, 5.0}) stats.add(1e9 + x);
     REQUIRE_THAT(stats.estimate().std_error, WithinAbs(std::sqrt(0.5), 1e-6));
 }
 
-TEST_CASE("Menos de 2 amostras dá erro") {
+TEST_CASE("Fewer than 2 samples throws") {
     mc::RunningStats stats;
     REQUIRE_THROWS_AS(stats.estimate(), std::logic_error);
     stats.add(1.0);
     REQUIRE_THROWS_AS(stats.estimate(), std::logic_error);
 }
 
-TEST_CASE("pi: a estimativa e o erro padrão batem com os valores exatos") {
+TEST_CASE("pi: estimate and standard error match the exact values") {
     const double pi = std::acos(-1.0);
     std::mt19937_64 rng(42);
     const mc::Estimate est = mc::estimate_pi(1'000'000, rng);
@@ -45,7 +45,7 @@ TEST_CASE("pi: a estimativa e o erro padrão batem com os valores exatos") {
     REQUIRE_THAT(est.std_error, WithinAbs(exact_se, 0.01 * exact_se));
 }
 
-TEST_CASE("Mesma seed, mesmo resultado") {
+TEST_CASE("Same seed, same result") {
     std::mt19937_64 a(7), b(7);
     REQUIRE(mc::estimate_pi(10'000, a).mean == mc::estimate_pi(10'000, b).mean);
 }
