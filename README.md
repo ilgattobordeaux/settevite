@@ -1,4 +1,8 @@
-# monte-carlo-pricing-engine
+# settevite
+
+A C++ engine to estimate how much capital a life insurer needs to survive a 1-in-200-year bad year.
+
+*Sette vite* is Italian for "seven lives", the number a cat has in Italy.
 
 Open-source C++17 engine that will compute the Solvency Capital Requirement (SCR, Solvency II)
 of a toy life insurer by nested Monte Carlo and Multilevel Monte Carlo, with error estimates.
