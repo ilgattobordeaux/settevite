@@ -84,3 +84,13 @@ Para esta opção há uma fórmula exata, a de Black-Scholes. O programa verific
 1. Porque é que a call não vale mais só porque achamos que a ação vai subir?
 2. Se já existe uma fórmula exata, para que serve a simulação?
 3. Como sabes que a margem de erro do programa é honesta?
+
+## A imagem de apresentação
+
+```bash
+./build/mission04_image
+python scripts/plot_mission04_image.py
+open missions/04_call/results/image.png
+```
+
+Mostra o código real (lido dos ficheiros `.cpp`) e os futuros que ele simulou. Estão desenhados 3 000 dos 100 000.

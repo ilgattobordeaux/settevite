@@ -23,10 +23,14 @@ std::vector<double> simulate_gbm_path(const GbmParams& params, double years, int
     std::vector<double> path;
     path.reserve(steps + 1);
     path.push_back(params.s0);
-    for (int i = 0; i < steps; ++i) {
-        // Esta fórmula é exata para o GBM: usar passos maiores não cria erro.
-        path.push_back(path.back() * std::exp(drift + shock_size * standard_normal(rng)));
+    // Esta fórmula é exata para o GBM: usar passos maiores não cria erro.
+    // As marcas [imagem] dizem a scripts/plot_mission04_image.py que linhas mostrar.
+    // [imagem]
+    for (int day = 0; day < steps; ++day) {
+        const double shock = shock_size * standard_normal(rng);
+        path.push_back(path.back() * std::exp(drift + shock));
     }
+    // [/imagem]
     return path;
 }
 

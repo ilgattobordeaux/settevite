@@ -35,6 +35,10 @@ add_executable(mission04 missions/04_call/main.cpp)
 target_link_libraries(mission04 PRIVATE mc)
 target_compile_options(mission04 PRIVATE -Wall -Wextra)
 
+add_executable(mission04_image missions/04_call/image.cpp)
+target_link_libraries(mission04_image PRIVATE mc)
+target_compile_options(mission04_image PRIVATE -Wall -Wextra)
+
 # Testes. O Catch2 é descarregado na primeira configuração (precisa de internet).
 include(CTest)
 if(BUILD_TESTING)
@@ -54,4 +58,5 @@ if(BUILD_TESTING)
   add_test(NAME mission03_verification COMMAND mission03
     ${CMAKE_SOURCE_DIR}/missions/03_curve/data/eiopa_eur_20261130.csv ${CMAKE_BINARY_DIR}/mission03_test)
   add_test(NAME mission04_verification COMMAND mission04 ${CMAKE_BINARY_DIR}/mission04_test)
+  add_test(NAME mission04_image COMMAND mission04_image ${CMAKE_BINARY_DIR}/mission04_image_test)
 endif()

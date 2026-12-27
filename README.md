@@ -6,7 +6,7 @@ Every result is checked against an exact or reference value.
 
 **Status:** early development. Missions 1 to 4 are complete, up to option pricing checked against Black-Scholes; the SCR engine does not exist yet.
 
-![Monte Carlo error vs N](missions/01_pi/results/convergence.png)
+![C++ simulation code above the 100,000 futures it generates](missions/04_call/results/image.png)
 
 ## Roadmap
 1. [x] Monte Carlo basics: error vs N, confidence intervals, log-log convergence (slope −1/2)
