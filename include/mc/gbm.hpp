@@ -17,6 +17,10 @@ struct GbmParams {
 std::vector<double> simulate_gbm_path(const GbmParams& params, double years, int steps,
                                       std::mt19937_64& rng);
 
+// Só o preço final, sem o caminho. Chega para opções que dependem apenas do último preço, e
+// poupa trabalho: um único passo em vez de 252.
+double gbm_final_price(const GbmParams& params, double years, std::mt19937_64& rng);
+
 // Média exata do preço daqui a `years` anos: s0 * e^(mu * years). Serve para verificar a simulação.
 double gbm_exact_mean(const GbmParams& params, double years);
 

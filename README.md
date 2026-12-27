@@ -4,14 +4,14 @@ Open-source C++17 engine that will compute the Solvency Capital Requirement (SCR
 of a toy life insurer by nested Monte Carlo and Multilevel Monte Carlo, with error estimates.
 Every result is checked against an exact or reference value.
 
-**Status:** early development. Missions 1 and 2 are complete and Mission 3 (EIOPA curve) runs; the SCR engine does not exist yet.
+**Status:** early development. Missions 1 to 3 are complete and Mission 4 (option pricing) runs; the SCR engine does not exist yet.
 
 ![Monte Carlo error vs N](missions/01_pi/results/convergence.png)
 
 ## Roadmap
 1. [x] Monte Carlo basics: error vs N, confidence intervals, log-log convergence (slope −1/2)
 2. [x] Geometric Brownian motion paths; check E[S_T] = S_0 e^{μT}
-3. [ ] EIOPA yield curve and discount factors
+3. [x] EIOPA yield curve and discount factors
 4. [ ] Call price by risk-neutral simulation vs Black-Scholes
 5. [ ] Stochastic rates: Vasicek, then Hull-White fitted to the EIOPA curve
 6. [ ] Toy insurer: savings product with guaranteed rate; assets, liabilities, own funds
@@ -33,8 +33,8 @@ Needs a C++17 compiler, CMake 3.16+ and Python 3 for the plots.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt cmake
 cmake -S . -B build && cmake --build build
-./build/mission01 && ./build/mission02 && ./build/mission03
-python scripts/plot_mission01.py && python scripts/plot_mission02.py && python scripts/plot_mission03.py
+./build/mission01 && ./build/mission02 && ./build/mission03 && ./build/mission04
+python scripts/plot_mission01.py && python scripts/plot_mission02.py && python scripts/plot_mission03.py && python scripts/plot_mission04.py
 ctest --test-dir build
 ```
 

@@ -30,6 +30,11 @@ std::vector<double> simulate_gbm_path(const GbmParams& params, double years, int
     return path;
 }
 
+double gbm_final_price(const GbmParams& params, double years, std::mt19937_64& rng) {
+    // A mesma fórmula do ciclo acima, com um passo do tamanho do prazo inteiro.
+    return gbm_exact_quantile(params, years, standard_normal(rng));
+}
+
 double gbm_exact_mean(const GbmParams& params, double years) {
     return params.s0 * std::exp(params.mu * years);
 }
