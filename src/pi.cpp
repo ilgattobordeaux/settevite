@@ -1,15 +1,8 @@
 #include "mc/pi.hpp"
 
-namespace mc {
+#include "mc/random.hpp"
 
-namespace {
-// Número uniforme em [0, 1). Um double tem 53 bits de precisão, por isso ficamos com os 53 bits
-// de cima dos 64 e dividimos por 2^53. Não usamos std::uniform_real_distribution porque o
-// resultado dela pode mudar entre compiladores, e queremos os mesmos números em todo o lado.
-double uniform01(std::mt19937_64& rng) {
-    return static_cast<double>(rng() >> 11) * 0x1.0p-53;
-}
-}  // namespace
+namespace mc {
 
 Estimate estimate_pi(std::uint64_t n, std::mt19937_64& rng) {
     RunningStats stats;

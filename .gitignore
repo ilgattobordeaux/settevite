@@ -222,3 +222,6 @@ __marimo__/
 # C++ / CMake
 cmake-build-*/
 compile_commands.json
+
+# Dados grandes que o programa volta a criar
+missions/02_gbm/results/paths.csv

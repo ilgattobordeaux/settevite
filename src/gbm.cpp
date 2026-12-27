@@ -1,0 +1,42 @@
+#include "mc/gbm.hpp"
+
+#include <cmath>
+#include <stdexcept>
+
+#include "mc/random.hpp"
+
+namespace mc {
+
+std::vector<double> simulate_gbm_path(const GbmParams& params, double years, int steps,
+                                      std::mt19937_64& rng) {
+    if (params.s0 <= 0.0 || params.sigma < 0.0 || years <= 0.0 || steps < 1) {
+        throw std::invalid_argument("simulate_gbm_path: parâmetros inválidos");
+    }
+    const double dt = years / steps;
+
+    // Iguais em todos os dias, por isso calculam-se uma só vez, fora do ciclo.
+    // O -sigma^2/2 compensa o facto de, ao multiplicar, as subidas ganharem mais do que
+    // as descidas perdem. Sem ele, a média cresceria mais depressa do que mu.
+    const double drift = (params.mu - 0.5 * params.sigma * params.sigma) * dt;
+    const double shock_size = params.sigma * std::sqrt(dt);
+
+    std::vector<double> path;
+    path.reserve(steps + 1);
+    path.push_back(params.s0);
+    for (int i = 0; i < steps; ++i) {
+        // Esta fórmula é exata para o GBM: usar passos maiores não cria erro.
+        path.push_back(path.back() * std::exp(drift + shock_size * standard_normal(rng)));
+    }
+    return path;
+}
+
+double gbm_exact_mean(const GbmParams& params, double years) {
+    return params.s0 * std::exp(params.mu * years);
+}
+
+double gbm_exact_quantile(const GbmParams& params, double years, double z) {
+    return params.s0 * std::exp((params.mu - 0.5 * params.sigma * params.sigma) * years +
+                                params.sigma * std::sqrt(years) * z);
+}
+
+}  // namespace mc

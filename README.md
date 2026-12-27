@@ -4,12 +4,12 @@ Open-source C++17 engine that will compute the Solvency Capital Requirement (SCR
 of a toy life insurer by nested Monte Carlo and Multilevel Monte Carlo, with error estimates.
 Every result is checked against an exact or reference value.
 
-**Status:** early development. Mission 1 (Monte Carlo basics) runs; the SCR engine does not exist yet.
+**Status:** early development. Mission 1 is complete and Mission 2 (price paths) runs; the SCR engine does not exist yet.
 
 ![Monte Carlo error vs N](missions/01_pi/results/convergence.png)
 
 ## Roadmap
-1. [ ] Monte Carlo basics: error vs N, confidence intervals, log-log convergence (slope −1/2)
+1. [x] Monte Carlo basics: error vs N, confidence intervals, log-log convergence (slope −1/2)
 2. [ ] Geometric Brownian motion paths; check E[S_T] = S_0 e^{μT}
 3. [ ] EIOPA yield curve and discount factors
 4. [ ] Call price by risk-neutral simulation vs Black-Scholes
@@ -33,8 +33,8 @@ Needs a C++17 compiler, CMake 3.16+ and Python 3 for the plots.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt cmake
 cmake -S . -B build && cmake --build build
-./build/mission01
-python scripts/plot_mission01.py
+./build/mission01 && ./build/mission02
+python scripts/plot_mission01.py && python scripts/plot_mission02.py
 ctest --test-dir build
 ```
 
