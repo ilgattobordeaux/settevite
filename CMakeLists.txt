@@ -11,7 +11,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # A biblioteca, partilhada por todas as missões.
-add_library(mc src/estimator.cpp src/gbm.cpp src/pi.cpp src/random.cpp)
+add_library(mc src/estimator.cpp src/gbm.cpp src/pi.cpp src/random.cpp src/yield_curve.cpp)
 target_include_directories(mc PUBLIC include)
 target_compile_options(mc PRIVATE -Wall -Wextra)
 
@@ -25,6 +25,11 @@ add_executable(mission02 missions/02_gbm/main.cpp)
 target_link_libraries(mission02 PRIVATE mc)
 target_compile_options(mission02 PRIVATE -Wall -Wextra)
 
+# Missão 3.
+add_executable(mission03 missions/03_curve/main.cpp)
+target_link_libraries(mission03 PRIVATE mc)
+target_compile_options(mission03 PRIVATE -Wall -Wextra)
+
 # Testes. O Catch2 é descarregado na primeira configuração (precisa de internet).
 include(CTest)
 if(BUILD_TESTING)
@@ -35,9 +40,11 @@ if(BUILD_TESTING)
     GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(Catch2)
 
-  add_executable(unit_tests tests/test_estimator.cpp tests/test_gbm.cpp)
+  add_executable(unit_tests tests/test_estimator.cpp tests/test_gbm.cpp tests/test_yield_curve.cpp)
   target_link_libraries(unit_tests PRIVATE mc Catch2::Catch2WithMain)
   add_test(NAME unit_tests COMMAND unit_tests)
   add_test(NAME mission01_verification COMMAND mission01 ${CMAKE_BINARY_DIR}/mission01_test.csv)
   add_test(NAME mission02_verification COMMAND mission02 ${CMAKE_BINARY_DIR}/mission02_test)
+  add_test(NAME mission03_verification COMMAND mission03
+    ${CMAKE_SOURCE_DIR}/missions/03_curve/data/eiopa_eur_20261130.csv ${CMAKE_BINARY_DIR}/mission03_test)
 endif()
