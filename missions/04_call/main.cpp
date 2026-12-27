@@ -1,6 +1,5 @@
-// Missão 4: preço de uma call por simulação, contra a fórmula exata de Black-Scholes.
-//
-// Uso: mission04 [pasta_dos_resultados]
+// Mission 4: call price by simulation against Black-Scholes.
+// Usage: mission04 [output_dir]
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -31,7 +30,7 @@ int main(int argc, char** argv) {
     std::mt19937_64 rng(kSeed);
     bool ok = true;
 
-    // 1. Uma só simulação que vai crescendo: o preço e a margem de erro à medida que entram futuros.
+    // One simulation, recorded as it grows.
     std::printf("Call com strike 100. Preço exato (Black-Scholes): %.4f\n\n", exact);
     std::printf("%9s  %9s  %s\n", "futuros", "preço", "margem a 95%");
     csv << "n,price,ci_low,ci_high,exact\n";
@@ -39,10 +38,10 @@ int main(int argc, char** argv) {
     double next_row = 100.0, next_print = 100.0;
     for (std::uint64_t i = 1; i <= kPaths; ++i) {
         stats.add(mc::sample_discounted_payoff(call, rng));
-        if (static_cast<double>(i) >= next_row - 0.5) {   // -0.5: folga para arredondamentos
+        if (static_cast<double>(i) >= next_row - 0.5) {
             const mc::Estimate est = stats.estimate();
             csv << i << ',' << est.mean << ',' << est.ci_low << ',' << est.ci_high << ',' << exact << '\n';
-            next_row *= std::pow(10.0, 1.0 / 20.0);       // 20 pontos por cada fator de 10
+            next_row *= std::pow(10.0, 1.0 / 20.0);
             if (static_cast<double>(i) >= next_print - 0.5) {
                 std::printf("%9llu  %9.4f  +/- %.4f\n", static_cast<unsigned long long>(i), est.mean,
                             est.ci_high - est.mean);
@@ -51,7 +50,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    // 2. Verificação com vários strikes: um erro podia passar despercebido num só.
+    // Several strikes against the exact price.
     std::printf("\n%7s  %9s  %9s  %s\n", "strike", "simulado", "exato", "distância (em erros padrão)");
     for (double strike : {80.0, 90.0, 100.0, 110.0, 120.0}) {
         mc::CallOption option = call;
@@ -63,7 +62,7 @@ int main(int argc, char** argv) {
         ok = ok && std::abs(distance) < 4.0;
     }
 
-    // 3. A margem de erro é honesta? Cerca de 95% dos intervalos têm de conter o preço exato.
+    // Share of confidence intervals that contain the exact price.
     int hits = 0;
     for (int i = 0; i < kRepetitions; ++i) {
         hits += mc::price_call(call, kPathsPerRepetition, rng).contains(exact) ? 1 : 0;

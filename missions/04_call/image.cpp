@@ -1,6 +1,5 @@
-// Dados para a imagem de apresentação: muitos futuros de uma ação e o preço da call que sai deles.
-//
-// Uso: mission04_image [pasta_dos_resultados]
+// Data for the presentation image.
+// Usage: mission04_image [output_dir]
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -17,10 +16,10 @@
 using mc::simulate_gbm_path;
 
 int main(int argc, char** argv) {
-    constexpr int kPathsToDraw = 3000;  // desenhar todos daria só uma mancha
+    constexpr int kPathsToDraw = 3000;
     constexpr int days = 252;
-    constexpr int kBinWidth = 2;        // largura de cada barra do histograma, em euros
-    constexpr int kBins = 200;          // cobre preços de 0 a 400
+    constexpr int kBinWidth = 2;
+    constexpr int kBins = 200;
 
     const std::filesystem::path out_dir = argc > 1 ? argv[1] : "missions/04_call/results";
     std::filesystem::create_directories(out_dir);
@@ -33,7 +32,6 @@ int main(int argc, char** argv) {
     }
 
     const mc::CallOption call{100.0, 100.0, 0.05, 0.20, 1.0};
-    // Neutro ao risco: a ação cresce à taxa de juro (ver README da Missão 4).
     const mc::GbmParams stock{call.spot, call.rate, call.sigma};
     const double strike = call.strike;
     const double years = call.years;
@@ -44,26 +42,25 @@ int main(int argc, char** argv) {
     std::vector<int> histogram(kBins, 0);
     int above_strike = 0;
 
-    // Guarda o que o gráfico precisa: onde acabou este futuro e, para os primeiros, o caminho todo.
     int saved = 0;
     const auto save_for_plot = [&](const std::vector<double>& path) {
         const double last = path.back();
         if (last > strike) ++above_strike;
         ++histogram[std::min(static_cast<int>(last / kBinWidth), kBins - 1)];
-        if (saved++ < kPathsToDraw) {   // uma linha do ficheiro por cada futuro
+        if (saved++ < kPathsToDraw) {
             for (int day = 0; day <= days; ++day) paths_csv << (day ? "," : "") << path[day];
             paths_csv << '\n';
         }
     };
 
-    // [imagem]
+    // [snippet]
     for (int future = 0; future < 100'000; ++future) {
         const auto path = simulate_gbm_path(stock, years, days, rng);
         const double gain = std::max(path.back() - strike, 0.0);
         price.add(discount * gain);
         save_for_plot(path);
     }
-    // [/imagem]
+    // [/snippet]
 
     histogram_csv << "low,high,count\n";
     for (int b = 0; b < kBins; ++b) {

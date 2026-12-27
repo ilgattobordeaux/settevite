@@ -1,6 +1,5 @@
-// Missão 2: simular trajetórias de preço e verificar que E[S_T] = S_0 * e^(mu*T).
-//
-// Uso: mission02 [pasta_dos_resultados]
+// Mission 2: simulate price paths and check that E[S_T] = S_0 * exp(mu * T).
+// Usage: mission02 [output_dir]
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -15,10 +14,10 @@
 namespace {
 
 constexpr int kPaths = 100000;
-constexpr int kPathsToPlot = 300;   // só estas vão para o ficheiro do gráfico
-constexpr int kSteps = 252;         // dias de bolsa num ano
+constexpr int kPathsToPlot = 300;
+constexpr int kSteps = 252;
 constexpr double kYears = 1.0;
-constexpr double kZ90 = 1.6448536269514722;   // 90% de uma normal está entre -kZ90 e +kZ90
+constexpr double kZ90 = 1.6448536269514722;  // 90% of a normal lies within +/- kZ90
 constexpr std::uint64_t kSeed = 42;
 
 }  // namespace
@@ -39,8 +38,6 @@ int main(int argc, char** argv) {
     const double band_low = mc::gbm_exact_quantile(params, kYears, -kZ90);
     const double band_high = mc::gbm_exact_quantile(params, kYears, kZ90);
 
-    // Um estimador (o da Missão 1) por cada dia: dá a média e o erro ao longo do ano
-    // sem guardar as 100 000 trajetórias em memória.
     std::vector<mc::RunningStats> stats(kSteps + 1);
     int inside_band = 0;
 
@@ -64,8 +61,7 @@ int main(int argc, char** argv) {
                     << mc::gbm_exact_quantile(params, t, kZ90) << '\n';
     }
 
-    // Verificação 1: a média simulada contra a fórmula exata, no fim de cada trimestre.
-    // Limite de 4 erros padrão: por azar só se passa daí cerca de 1 vez em 16 000.
+    // Simulated mean against the exact one, at the end of each quarter.
     bool ok = true;
     std::printf("%5s  %12s  %12s  %10s  %s\n", "dia", "média", "exato", "erro pad.",
                 "distância (em erros padrão)");
@@ -78,7 +74,7 @@ int main(int argc, char** argv) {
         ok = ok && std::abs(distance) < 4.0;
     }
 
-    // Verificação 2: a largura do leque, que depende da volatilidade.
+    // Share of final prices inside the exact 90% band.
     const double fraction = static_cast<double>(inside_band) / kPaths;
     const double fraction_se = std::sqrt(0.9 * 0.1 / kPaths);
     ok = ok && std::abs(fraction - 0.9) < 4.0 * fraction_se;

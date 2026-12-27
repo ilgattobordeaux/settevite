@@ -1,7 +1,4 @@
-"""Gráfico da Missão 4: o preço simulado a aproximar-se do preço exato.
-
-Uso (na pasta principal do projeto):  python scripts/plot_mission04.py
-"""
+"""Plot the simulated option price against the exact one."""
 import csv
 from pathlib import Path
 
@@ -18,10 +15,9 @@ with open(RESULTS / "price.csv") as file:
         prices.append(float(row["price"]))
         low.append(float(row["ci_low"]))
         high.append(float(row["ci_high"]))
-        exact = float(row["exact"])        # igual em todas as linhas
+        exact = float(row["exact"])
 
 fig, ax = plt.subplots(figsize=(9, 5))
-# fill_between pinta a zona entre duas linhas: aqui, a margem de erro.
 ax.fill_between(ns, low, high, color="#257de0", alpha=0.2, linewidth=0, label="95% confidence interval")
 ax.plot(ns, prices, color="#257de0", linewidth=2, label="Simulated price")
 ax.axhline(exact, color="#191919", linewidth=1.5, linestyle="--", label=f"Exact price (Black-Scholes): {exact:.2f}")

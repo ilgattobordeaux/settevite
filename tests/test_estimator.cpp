@@ -11,7 +11,6 @@
 using Catch::Matchers::WithinAbs;
 
 TEST_CASE("Média, erro padrão e IC iguais às contas à mão") {
-    // {1,2,3,4,5}: média 3, variância 10/4 = 2.5, erro padrão sqrt(2.5/5) = sqrt(0.5)
     mc::RunningStats stats;
     for (double x : {1.0, 2.0, 3.0, 4.0, 5.0}) stats.add(x);
     const mc::Estimate est = stats.estimate();
@@ -24,7 +23,6 @@ TEST_CASE("Média, erro padrão e IC iguais às contas à mão") {
 }
 
 TEST_CASE("A variância resiste a números muito grandes") {
-    // Mesmos desvios, deslocados 1e9: somar x^2 diretamente perderia aqui a precisão.
     mc::RunningStats stats;
     for (double x : {1.0, 2.0, 3.0, 4.0, 5.0}) stats.add(1e9 + x);
     REQUIRE_THAT(stats.estimate().std_error, WithinAbs(std::sqrt(0.5), 1e-6));

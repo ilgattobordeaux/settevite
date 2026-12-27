@@ -1,6 +1,5 @@
-// Missão 3: ler a curva de juros da EIOPA e descontar pagamentos futuros.
-//
-// Uso: mission03 [ficheiro_da_curva.csv] [pasta_dos_resultados]
+// Mission 3: discount future payments with the EIOPA curve.
+// Usage: mission03 [curve.csv] [output_dir]
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -18,7 +17,7 @@ namespace {
 
 struct CurveFile {
     std::vector<double> rates;
-    std::vector<double> reference_discounts;   // calculados por outro caminho, só para verificar
+    std::vector<double> reference_discounts;
 };
 
 CurveFile read_curve(const std::filesystem::path& path) {
@@ -29,7 +28,7 @@ CurveFile read_curve(const std::filesystem::path& path) {
     std::string line;
     bool header_seen = false;
     while (std::getline(file, line)) {
-        if (line.empty() || line[0] == '#') continue;   // comentários com a fonte
+        if (line.empty() || line[0] == '#') continue;
         if (!header_seen) {
             header_seen = true;
             continue;
@@ -39,7 +38,6 @@ CurveFile read_curve(const std::filesystem::path& path) {
         double rate = 0.0, reference = 0.0;
         char comma1 = 0, comma2 = 0;
         fields >> maturity >> comma1 >> rate >> comma2 >> reference;
-        // Se faltasse um prazo, todas as taxas seguintes ficavam no ano errado.
         if (!fields || maturity != static_cast<int>(curve.rates.size()) + 1) {
             throw std::runtime_error("linha inválida na curva: " + line);
         }
@@ -69,7 +67,6 @@ int run(const std::filesystem::path& curve_path, const std::filesystem::path& ou
                     100.0 * curve.discount(t), 100.0 * lower.discount(t));
     }
 
-    // Uma promessa típica de uma seguradora de vida: 100 euros por ano durante 30 anos.
     const std::vector<double> pension(30, 100.0);
     const double pv = curve.present_value(pension);
     const double pv_lower = lower.present_value(pension);
@@ -77,9 +74,8 @@ int run(const std::filesystem::path& curve_path, const std::filesystem::path& ou
     std::printf("Se as taxas descerem 1 ponto percentual: %.2f (%+.1f%%)\n", pv_lower,
                 100.0 * (pv_lower / pv - 1.0));
 
-    // Verificação: os nossos fatores contra os calculados pela fórmula da própria EIOPA.
-    // As taxas publicadas têm 5 casas decimais, ou seja, um erro até 0.000005. A diferença
-    // permitida em cada prazo é só o que esse arredondamento explica (com 1% de folga).
+    // Compare with discount factors rebuilt from EIOPA's Smith-Wilson coefficients.
+    // The tolerance is the rounding of the published rates (5 decimals).
     bool ok = true;
     double worst = 0.0;
     for (int t = 1; t <= curve.max_maturity(); ++t) {

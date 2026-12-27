@@ -1,9 +1,5 @@
-// Missão 1: o erro de Monte Carlo cai mesmo com 1/sqrt(N)?
-//
-// Para cada N repetimos a estimativa de pi muitas vezes e medimos o erro verdadeiro (sabemos pi).
-// Uma só repetição não chegava: podia acertar por sorte.
-//
-// Uso: mission01 [ficheiro.csv]
+// Mission 1: does the Monte Carlo error fall as 1/sqrt(N)?
+// Usage: mission01 [output.csv]
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -21,7 +17,7 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr int kRepetitions = 400;
 constexpr std::uint64_t kSeed = 42;
 
-// Declive da reta que melhor se ajusta aos pontos (mínimos quadrados).
+// Least-squares slope.
 double fit_slope(const std::vector<double>& x, const std::vector<double>& y) {
     double mean_x = 0.0, mean_y = 0.0;
     for (std::size_t i = 0; i < x.size(); ++i) {
@@ -53,7 +49,7 @@ int main(int argc, char** argv) {
 
     std::mt19937_64 rng(kSeed);
 
-    // Cada amostra vale 4 com probabilidade p = pi/4, senão 0. O desvio padrão exato é 4*sqrt(p(1-p)).
+    // Exact standard deviation of one sample, which is 4 with probability pi/4 and 0 otherwise.
     const double p = kPi / 4.0;
     const double sigma = 4.0 * std::sqrt(p * (1.0 - p));
 
@@ -70,7 +66,6 @@ int main(int argc, char** argv) {
             sum_sq_error += error * error;
             hits += est.contains(kPi) ? 1 : 0;
         }
-        // Erro típico (raiz do erro quadrático médio): ao quadrado, erros + e - não se cancelam.
         const double rmse = std::sqrt(sum_sq_error / kRepetitions);
         const double theory = sigma / std::sqrt(static_cast<double>(n));
         const double coverage = static_cast<double>(hits) / kRepetitions;
@@ -85,7 +80,6 @@ int main(int argc, char** argv) {
         total_runs += kRepetitions;
     }
 
-    // erro = sigma * N^(-1/2)  =>  log(erro) = log(sigma) - 1/2 * log(N): uma reta de declive -1/2.
     const double slope = fit_slope(log_n, log_rmse);
     const double coverage = static_cast<double>(total_hits) / total_runs;
     const bool ok = std::abs(slope + 0.5) < 0.02 && std::abs(coverage - 0.95) < 0.015;
@@ -94,5 +88,5 @@ int main(int argc, char** argv) {
     std::printf("Cobertura do IC: %.2f%% (teoria: 95%%)\n", 100.0 * coverage);
     std::printf("Dados do gráfico: %s\n", csv_path.string().c_str());
     std::printf("Verificação: %s\n", ok ? "OK" : "FALHOU");
-    return ok ? 0 : 1;   // 0 = sucesso; é assim que o ctest sabe se passou
+    return ok ? 0 : 1;
 }

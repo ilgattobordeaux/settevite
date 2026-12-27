@@ -33,7 +33,6 @@ TEST_CASE("Prazos não inteiros: com taxa única, a fórmula é exata") {
 }
 
 TEST_CASE("Valor de uma renda igual à fórmula fechada") {
-    // 100 por ano durante n anos: 100 * (1 - (1+r)^-n) / r
     const mc::YieldCurve curve(std::vector<double>(30, 0.03));
     const double exact = 100.0 * (1.0 - std::pow(1.03, -30)) / 0.03;
     REQUIRE_THAT(curve.present_value(std::vector<double>(30, 100.0)), WithinRel(exact, 1e-12));

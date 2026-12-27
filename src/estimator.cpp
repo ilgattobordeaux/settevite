@@ -6,17 +6,15 @@
 namespace mc {
 
 namespace {
-// Numa normal, 95% da probabilidade está a menos de 1.96 desvios padrão do centro.
 constexpr double kZ95 = 1.959963984540054;
 }  // namespace
 
-// Algoritmo de Welford. A alternativa óbvia (somar x e x^2 e subtrair no fim) perde precisão
-// quando os dois totais são enormes e quase iguais. Aqui só se somam desvios, que são pequenos.
+// Welford's algorithm, which avoids subtracting two large, nearly equal sums.
 void RunningStats::add(double x) {
     ++n_;
-    const double dev_before = x - mean_;       // desvio à média antiga
+    const double dev_before = x - mean_;
     mean_ += dev_before / static_cast<double>(n_);
-    const double dev_after = x - mean_;        // desvio à média já atualizada
+    const double dev_after = x - mean_;
     sum_sq_dev_ += dev_before * dev_after;
 }
 
@@ -26,11 +24,8 @@ Estimate RunningStats::estimate() const {
     }
     const double n = static_cast<double>(n_);
 
-    // Divide-se por n-1 e não por n: a média foi calculada com os mesmos dados, por isso
-    // os desvios saem um pouco pequenos demais. O n-1 corrige isso (é o ddof=1 do NumPy).
     const double variance = sum_sq_dev_ / (n - 1.0);
 
-    // s mede o espalhamento de UMA amostra; s/sqrt(n) mede o da MÉDIA de n amostras.
     const double std_error = std::sqrt(variance / n);
     const double margin = kZ95 * std_error;
 

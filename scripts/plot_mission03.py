@@ -1,7 +1,4 @@
-"""Gráficos da Missão 3: a curva de juros e o valor de hoje de 100 euros futuros.
-
-Uso (na pasta principal do projeto):  python scripts/plot_mission03.py
-"""
+"""Plot the EIOPA curve and the value today of 100 euros."""
 import csv
 from pathlib import Path
 
@@ -13,15 +10,14 @@ RESULTS = Path(__file__).resolve().parent.parent / "missions" / "03_curve" / "re
 MAX_YEARS = 60
 
 years, rates = [], []
-values = [100.0]                    # hoje (ano 0), 100 euros valem 100
+values = [100.0]
 with open(RESULTS / "curve.csv") as file:
     for row in csv.DictReader(file):
         if int(row["maturity"]) <= MAX_YEARS:
             years.append(int(row["maturity"]))
-            rates.append(100 * float(row["spot_rate"]))     # em percentagem
+            rates.append(100 * float(row["spot_rate"]))
             values.append(100 * float(row["discount"]))
 
-# Dois gráficos lado a lado: 1 linha, 2 colunas.
 fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.5))
 
 left.plot(years, rates, color="#257de0", linewidth=2)
@@ -32,7 +28,7 @@ left.set_ylim(3.0, 3.4)
 left.set_title("Interest rate by maturity (%)", loc="left", color="#191919")
 left.set_xlabel("Years", color="#666666")
 
-right.plot([0] + years, values, color="#257de0", linewidth=2)   # somar listas junta-as
+right.plot([0] + years, values, color="#257de0", linewidth=2)
 for t in [10, 30]:
     right.plot(t, values[t], "o", color="#257de0", markersize=8, markeredgecolor="white")
     right.annotate(f"in {t} years: €{values[t]:.0f}", (t, values[t]), xytext=(8, 8),

@@ -14,9 +14,7 @@ TEST_CASE("Black-Scholes dá o valor de referência") {
 }
 
 TEST_CASE("Black-Scholes em casos extremos") {
-    // Strike quase 0: a call vale a ação menos o strike descontado.
     REQUIRE_THAT(mc::black_scholes_call({100, 1, 0.05, 0.20, 1.0}), WithinAbs(100 - std::exp(-0.05), 1e-9));
-    // Strike muito acima do preço: não vale praticamente nada.
     REQUIRE_THAT(mc::black_scholes_call({100, 1000, 0.05, 0.20, 1.0}), WithinAbs(0.0, 1e-9));
 }
 

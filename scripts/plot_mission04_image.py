@@ -1,11 +1,6 @@
-"""Imagem de apresentação: o código C++ em cima, os futuros que ele simulou em baixo.
+"""Presentation image: the C++ code above the futures it simulated.
 
-Uso (na pasta principal do projeto):
-    ./build/mission04_image
-    python scripts/plot_mission04_image.py
-
-O código mostrado é lido dos ficheiros .cpp, entre as marcas [imagem] e [/imagem].
-Assim a imagem nunca mostra código diferente do que corre.
+The code is read from the .cpp files, between the [snippet] marks.
 """
 import csv
 import textwrap
@@ -22,15 +17,14 @@ from pygments.token import Token
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "missions" / "04_call" / "results"
 BACKGROUND, INK, MUTED = "#0d1117", "#f0f0f0", "#9c9c9c"
-PAYS, EXPIRES = "#338ced", "#e76624"      # azul: a opção dá dinheiro; laranja: não dá
-LOW, HIGH = 45, 205                       # preços visíveis
+PAYS, EXPIRES = "#338ced", "#e76624"
+LOW, HIGH = 45, 205
 SNIPPETS = ["src/gbm.cpp", "missions/04_call/image.cpp"]
 
 
 def read_snippet(name):
-    """Devolve as linhas entre as marcas, sem a indentação que têm em comum."""
     text = (ROOT / name).read_text()
-    inside = text.split("// [imagem]\n")[1].split("// [/imagem]")[0]
+    inside = text.split("// [snippet]\n")[1].split("// [/snippet]")[0]
     return textwrap.dedent(inside.rstrip(" ")).rstrip("\n").split("\n")
 
 
@@ -46,21 +40,18 @@ def token_color(kind):
     return INK
 
 
-plt.rcParams["text.hinting"] = "none"     # sem isto as letras do código desalinham-se
+plt.rcParams["text.hinting"] = "none"
 
-# 1. Ler os dados. paths é uma tabela: uma linha por futuro, uma coluna por dia.
 paths = np.loadtxt(RESULTS / "image_paths.csv", delimiter=",")
 low, high, count = np.loadtxt(RESULTS / "image_histogram.csv", delimiter=",", skiprows=1, unpack=True)
 with open(RESULTS / "image_summary.csv") as file:
     strike = float(next(csv.DictReader(file))["strike"])
 
-# 2. Formato vertical 4:5, o que ocupa mais ecrã no telemóvel.
-WIDTH, HEIGHT = 10.8, 13.5                # polegadas; com dpi=200 dá 2160 x 2700 pixels
+WIDTH, HEIGHT = 10.8, 13.5
 fig = plt.figure(figsize=(WIDTH, HEIGHT), facecolor=BACKGROUND)
 
-# 3. O código, palavra a palavra, cada uma com a sua cor.
 FONT = 17.5
-char_width = FONT * 0.602 / 72 / WIDTH    # na DejaVu Sans Mono todas as letras têm esta largura
+char_width = FONT * 0.602 / 72 / WIDTH
 line_height = FONT * 1.55 / 72 / HEIGHT
 y = 0.955
 for name in SNIPPETS:
@@ -76,12 +67,11 @@ for name in SNIPPETS:
         y -= line_height
     y -= line_height * 0.6
 
-# 4. Os futuros, e à direita onde eles acabam.
 bottom, top = 0.06, y + line_height * 0.3
 left = fig.add_axes([0.125, bottom, 0.615, top - bottom], facecolor=BACKGROUND)
 right = fig.add_axes([0.75, bottom, 0.19, top - bottom], facecolor=BACKGROUND, sharey=left)
 
-days = np.arange(paths.shape[1])          # shape é (nº de linhas, nº de colunas)
+days = np.arange(paths.shape[1])
 lines = [np.column_stack([days, path]) for path in paths]
 colors = [PAYS if path[-1] > strike else EXPIRES for path in paths]
 left.add_collection(LineCollection(lines, colors=colors, linewidths=0.5, alpha=0.15))
@@ -98,7 +88,6 @@ for ax in [left, right]:
     for spine in ax.spines.values():
         spine.set_visible(False)
 
-# 5. Só o texto indispensável.
 fig.text(0.125, 0.035, "today", color=MUTED, fontsize=14)
 fig.text(0.74, 0.035, "in one year", color=MUTED, fontsize=14, ha="right")
 left.text(-4, strike, "€100", color=INK, fontsize=15, ha="right", va="center")

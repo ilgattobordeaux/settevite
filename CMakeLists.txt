@@ -1,36 +1,31 @@
 cmake_minimum_required(VERSION 3.16)
-project(settevite LANGUAGES CXX)
+project(settevite VERSION 0.0.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Sem isto o CMake compila sem otimizações, e a simulação fica muito mais lenta.
+# Default to an optimised build.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-# A biblioteca, partilhada por todas as missões.
 add_library(mc src/estimator.cpp src/gbm.cpp src/option.cpp src/pi.cpp src/random.cpp src/yield_curve.cpp)
 target_include_directories(mc PUBLIC include)
 target_compile_options(mc PRIVATE -Wall -Wextra)
 
-# Missão 1.
 add_executable(mission01 missions/01_pi/main.cpp)
 target_link_libraries(mission01 PRIVATE mc)
 target_compile_options(mission01 PRIVATE -Wall -Wextra)
 
-# Missão 2.
 add_executable(mission02 missions/02_gbm/main.cpp)
 target_link_libraries(mission02 PRIVATE mc)
 target_compile_options(mission02 PRIVATE -Wall -Wextra)
 
-# Missão 3.
 add_executable(mission03 missions/03_curve/main.cpp)
 target_link_libraries(mission03 PRIVATE mc)
 target_compile_options(mission03 PRIVATE -Wall -Wextra)
 
-# Missão 4.
 add_executable(mission04 missions/04_call/main.cpp)
 target_link_libraries(mission04 PRIVATE mc)
 target_compile_options(mission04 PRIVATE -Wall -Wextra)
@@ -39,7 +34,7 @@ add_executable(mission04_image missions/04_call/image.cpp)
 target_link_libraries(mission04_image PRIVATE mc)
 target_compile_options(mission04_image PRIVATE -Wall -Wextra)
 
-# Testes. O Catch2 é descarregado na primeira configuração (precisa de internet).
+# Catch2 is downloaded on the first configure.
 include(CTest)
 if(BUILD_TESTING)
   include(FetchContent)

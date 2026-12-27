@@ -1,9 +1,4 @@
-"""Gráfico da Missão 2: o leque de futuros possíveis de uma ação.
-
-Uso (na pasta principal do projeto):  python scripts/plot_mission02.py
-
-Tal como na Missão 1, o Python só desenha os números que o C++ calculou.
-"""
+"""Plot the simulated price paths."""
 import csv
 from pathlib import Path
 
@@ -14,14 +9,11 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "missions" / "02_gbm" / "results"
 
-# 1. Ler as trajetórias. {} é um dicionário, como um std::map: aqui, número da trajetória -> preços.
 paths = {}
 with open(RESULTS / "paths.csv") as file:
     for row in csv.DictReader(file):
-        # setdefault: se a chave ainda não existir, cria-a com uma lista vazia.
         paths.setdefault(row["path"], []).append(float(row["price"]))
 
-# 2. Ler a média e a faixa de 90%.
 days, exact_mean, low, high = [], [], [], []
 with open(RESULTS / "summary.csv") as file:
     for row in csv.DictReader(file):
@@ -30,15 +22,13 @@ with open(RESULTS / "summary.csv") as file:
         low.append(float(row["low90"]))
         high.append(float(row["high90"]))
 
-# 3. Desenhar. alpha é a transparência: onde passam muitas linhas, a cor fica mais forte.
 fig, ax = plt.subplots(figsize=(9, 5.5))
-for prices in paths.values():               # percorre só os valores, sem as chaves
+for prices in paths.values():
     ax.plot(days, prices, color="#257de0", linewidth=0.7, alpha=0.22)
 ax.plot(days, high, color="#191919", linewidth=1.5, linestyle="--")
 ax.plot(days, low, color="#191919", linewidth=1.5, linestyle="--")
 ax.plot(days, exact_mean, color="#191919", linewidth=2.5)
 
-# 4. Escrever ao lado de cada linha o que ela é. [-1] é o último elemento, como .back() em C++.
 for value, text in [(high[-1], f"95% end below {high[-1]:.0f}"),
                     (exact_mean[-1], f"Average: {exact_mean[-1]:.0f}"),
                     (low[-1], f"5% end below {low[-1]:.0f}")]:
